@@ -4,11 +4,12 @@
 
 ## 🔐 安全与配置（高优先级）
 
-- [ ] **配置文件脱敏**：`API/config.php` 当前含真实数据库密码，且 `$DEBUG = true`，并已随首个提交入库。
-  - [ ] 改造为 `config.example.php` 示例配置（占位符 + 注释），将真实 `config.php` 加入 `.gitignore`
-  - [ ] 由于历史提交已含敏感信息，若推送 GitHub 请先**轮换数据库密码**，或考虑重写历史（`git filter-repo`）
-  - [ ] 生产环境关闭 `$DEBUG`，收紧 `$Allow_Origin` 跨域白名单
-- [ ] 检查代码中是否残留内网 IP、真实手机号、测试账号等敏感数据
+- [x] **配置文件脱敏**（2026-12-16）：真实 `config.php` 已从仓库移除并加入 `.gitignore`，新增 `API/config.example.php` 占位符示例；本地真实 `config.php` 保留供运行。
+  - [x] 改造为 `config.example.php` 示例配置，真实 `config.php` 加入 `.gitignore`
+  - [x] 历史敏感提交已通过 orphan 重建历史彻底清除（Gitee 仓库仅 1 个干净提交）
+  - [ ] ⚠️ **轮换数据库密码**：历史密码曾入库，公开前应更换数据库密码（本地仍为测试口令）
+  - [x] 示例配置 `$DEBUG = false`、`Allow_Origin` 改为占位域名
+- [x] 检查代码中是否残留内网 IP、真实手机号、测试账号等敏感数据（2026-12-16）：两个全库备份 SQL 已清空全部 INSERT 数据，仅保留表结构。
 
 ## 📚 文档
 
