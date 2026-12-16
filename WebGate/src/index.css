@@ -1,0 +1,338 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist/wght.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+	--font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+	--color-sidebar-ring: var(--sidebar-ring);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar: var(--sidebar);
+	--color-chart-5: var(--chart-5);
+	--color-chart-4: var(--chart-4);
+	--color-chart-3: var(--chart-3);
+	--color-chart-2: var(--chart-2);
+	--color-chart-1: var(--chart-1);
+	--color-ring: var(--ring);
+	--color-input: var(--input);
+	--color-border: var(--border);
+	--color-destructive: var(--destructive);
+	--color-success: var(--success);
+	--color-warning: var(--warning);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-accent: var(--accent);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-muted: var(--muted);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-secondary: var(--secondary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-primary: var(--primary);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-popover: var(--popover);
+	--color-card-foreground: var(--card-foreground);
+	--color-card: var(--card);
+	--color-foreground: var(--foreground);
+	--color-background: var(--background);
+	--radius-sm: var(--radius-control);
+	--radius-md: var(--radius-control);
+	--radius-lg: var(--radius-control);
+	--radius-xl: var(--radius-control);
+	--radius-2xl: var(--radius-control);
+	--radius-3xl: var(--radius-control);
+	--shadow-soft: 0 1px 2px -1px oklch(0.21 0.03 265 / 0.04), 0 8px 24px -8px oklch(0.21 0.03 265 / 0.08);
+	--shadow-soft-lg: 0 2px 4px -2px oklch(0.21 0.03 265 / 0.05), 0 18px 48px -16px oklch(0.21 0.03 265 / 0.1);
+}
+
+:root {
+	--background: oklch(0.981 0.003 260.8);
+	--foreground: oklch(0.2101 0.0318 264.7);
+	--card: oklch(1 0 0);
+	--card-foreground: oklch(0.2101 0.0318 264.7);
+	--popover: oklch(1 0 0);
+	--popover-foreground: oklch(0.2101 0.0318 264.7);
+	--primary: oklch(0.5635 0.2408 260.8);
+	--primary-foreground: oklch(1 0 0);
+	--secondary: oklch(0.97 0.012 260.8);
+	--secondary-foreground: oklch(0.2101 0.0318 264.7);
+	--muted: oklch(0.967 0.01 260.8);
+	--muted-foreground: oklch(0.4975 0.0196 259.4);
+	--accent: oklch(0.95 0.025 260.8);
+	--accent-foreground: oklch(0.2101 0.0318 264.7);
+	--destructive: oklch(0.5003 0.1821 29.5);
+	--border: oklch(0.6334 0 89.9);
+	--input: oklch(0.6334 0 89.9);
+	--ring: oklch(0.5635 0.2408 260.8);
+	--success: oklch(0.4987 0.1168 157.1);
+	--warning: oklch(0.5394 0.1562 43);
+	--chart-1: oklch(0.5635 0.2408 260.8);
+	--chart-2: oklch(0.4987 0.1168 157.1);
+	--chart-3: oklch(0.5394 0.1562 43);
+	--chart-4: oklch(0.5003 0.1821 29.5);
+	--chart-5: oklch(0.5555 0 89.9);
+	--radius: 10px;
+	--radius-control: 10px;
+	--ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
+	--duration-fast: 180ms;
+	--duration: 320ms;
+	--duration-slow: 500ms;
+	--sidebar: oklch(0.985 0.005 260.8);
+	--sidebar-foreground: oklch(0.2101 0.0318 264.7);
+	--sidebar-primary: oklch(0.5635 0.2408 260.8);
+	--sidebar-primary-foreground: oklch(1 0 0);
+	--sidebar-accent: oklch(0.95 0.025 260.8);
+	--sidebar-accent-foreground: oklch(0.2101 0.0318 264.7);
+	--sidebar-border: oklch(0.6334 0 89.9);
+	--sidebar-ring: oklch(0.5635 0.2408 260.8);
+}
+
+.dark {
+	--background: oklch(0.1448 0 89.9);
+	--foreground: oklch(0.9461 0 89.9);
+	--card: oklch(0.205 0.012 260.8);
+	--card-foreground: oklch(0.9461 0 89.9);
+	--popover: oklch(0.205 0.012 260.8);
+	--popover-foreground: oklch(0.9461 0 89.9);
+	--primary: oklch(0.7023 0.155 264.5);
+	--primary-foreground: oklch(0.1448 0 89.9);
+	--secondary: oklch(0.269 0.02 260.8);
+	--secondary-foreground: oklch(0.9461 0 89.9);
+	--muted: oklch(0.269 0.02 260.8);
+	--muted-foreground: oklch(0.7639 0.0286 260.3);
+	--accent: oklch(0.32 0.045 260.8);
+	--accent-foreground: oklch(0.9461 0 89.9);
+	--destructive: oklch(0.704 0.191 22.216);
+	--border: oklch(0.551 0.0234 264.4);
+	--input: oklch(0.551 0.0234 264.4);
+	--ring: oklch(0.7023 0.155 264.5);
+	--success: oklch(0.75 0.13 157.1);
+	--warning: oklch(0.78 0.13 43);
+	--chart-1: oklch(0.7023 0.155 264.5);
+	--chart-2: oklch(0.75 0.13 157.1);
+	--chart-3: oklch(0.78 0.13 43);
+	--chart-4: oklch(0.704 0.191 22.216);
+	--chart-5: oklch(0.7639 0.0286 260.3);
+	--sidebar: oklch(0.205 0.012 260.8);
+	--sidebar-foreground: oklch(0.9461 0 89.9);
+	--sidebar-primary: oklch(0.7023 0.155 264.5);
+	--sidebar-primary-foreground: oklch(0.1448 0 89.9);
+	--sidebar-accent: oklch(0.32 0.045 260.8);
+	--sidebar-accent-foreground: oklch(0.9461 0 89.9);
+	--sidebar-border: oklch(0.551 0.0234 264.4);
+	--sidebar-ring: oklch(0.7023 0.155 264.5);
+}
+
+@media (prefers-contrast: more) {
+	:root {
+		--border: oklch(0.5 0 89.9);
+		--input: oklch(0.5 0 89.9);
+		--muted-foreground: oklch(0.42 0.02 260.8);
+	}
+}
+
+.dark {
+	--shadow-soft: 0 1px 2px -1px oklch(0 0 0 / 0.3), 0 8px 24px -8px oklch(0 0 0 / 0.45);
+	--shadow-soft-lg: 0 2px 4px -2px oklch(0 0 0 / 0.35), 0 18px 48px -16px oklch(0 0 0 / 0.55);
+}
+
+@layer base {
+	:root {
+		font-synthesis: none;
+		text-rendering: optimizeLegibility;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		--tabular: tabular-nums;
+	}
+	* {
+		@apply border-border/70;
+	}
+	body {
+		@apply bg-background text-foreground antialiased;
+		min-height: 100dvh;
+		letter-spacing: -0.011em;
+		line-height: 1.6;
+		-webkit-tap-highlight-color: transparent;
+		-webkit-text-size-adjust: 100%;
+		overscroll-behavior: none;
+		background-image: radial-gradient(circle at 15% -5%, color-mix(in oklch, var(--primary) 8%, transparent), transparent 55%);
+		background-attachment: fixed;
+		background-repeat: no-repeat;
+	}
+	.dark body {
+		background-image: radial-gradient(circle at 15% -5%, color-mix(in oklch, var(--primary) 6%, transparent), transparent 55%);
+	}
+	h1, h2, h3, h4 {
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
+	p {
+		text-wrap: pretty;
+	}
+	.tnum {
+		font-variant-numeric: tabular-nums;
+	}
+	input, textarea, select {
+		font-size: 16px;
+	}
+	button, a, [role="button"] {
+		touch-action: manipulation;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		button:hover, a:hover {
+			cursor: pointer;
+		}
+	}
+}
+
+@utility surface {
+	box-shadow: var(--shadow-soft), inset 0 1px 0 oklch(1 0 0 / 0.6);
+}
+
+@utility surface-raised {
+	box-shadow: var(--shadow-soft-lg), inset 0 1px 0 oklch(1 0 0 / 0.7);
+}
+
+.dark .surface {
+	box-shadow: var(--shadow-soft), inset 0 1px 0 oklch(1 0 0 / 0.05);
+}
+
+@utility safe-bottom {
+	padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:where(a, button, input, textarea, select, summary, [tabindex]) {
+	outline-style: solid;
+	outline-color: var(--ring);
+	outline-width: 0px;
+	outline-offset: 2px;
+}
+
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+	outline-width: 2px;
+	outline-offset: 3px;
+}
+
+:where(a, button, [role="button"], [tabindex], [data-slot="button"]):focus-visible {
+	outline-width: 0px;
+}
+
+:where([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="combo-trigger"], [data-slot="checkbox"], [data-slot="switch"]):focus-visible {
+	outline-width: 0px;
+	transition-duration: var(--duration);
+}
+
+:where(a, button, input, textarea, select, summary, label, [role="button"], [tabindex], [data-slot="card"], [data-slot="badge"], [data-state]) {
+	transition-property: color, background-color, border-color, outline-color, outline-width, outline-offset, box-shadow, opacity, transform, filter;
+	transition-duration: var(--duration-fast);
+	transition-timing-function: var(--ease-fluid);
+}
+
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible[aria-invalid="true"], [aria-invalid="true"]:focus-visible {
+	outline-color: var(--destructive);
+	border-color: var(--destructive);
+}
+
+@utility field-surface {
+	background-color: var(--card);
+	box-shadow: inset 0 1px 2px oklch(0.21 0.03 265 / 0.07), inset 0 0 0 1px oklch(0.21 0.03 265 / 0.05), 0 0 0 0px color-mix(in oklch, var(--primary) 12%, transparent), 0 8px 24px -8px oklch(0.5635 0.2408 260.8 / 0), inset 0 1px 0 oklch(1 0 0 / 0);
+}
+
+.dark .field-surface {
+	box-shadow: inset 0 1px 2px oklch(0 0 0 / 0.35), inset 0 0 0 1px oklch(1 0 0 / 0.05), 0 0 0 0px color-mix(in oklch, var(--primary) 20%, transparent), 0 8px 24px -8px oklch(0.7023 0.1550 264.5 / 0), inset 0 1px 0 oklch(1 0 0 / 0);
+}
+
+@utility form-stack {
+	@apply rounded-2xl bg-muted/40 p-4;
+	box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.4);
+}
+
+.dark .form-stack {
+	background-color: color-mix(in oklch, var(--muted) 40%, transparent);
+	box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.04);
+}
+
+.field-surface:focus-visible {
+	background-color: var(--card);
+	box-shadow: inset 0 1px 2px oklch(0.21 0.03 265 / 0), inset 0 0 0 1px color-mix(in oklch, var(--primary) 55%, transparent), 0 0 0 3px color-mix(in oklch, var(--primary) 8%, transparent), 0 0 0 0px color-mix(in oklch, var(--primary) 12%, transparent), inset 0 1px 0 oklch(1 0 0 / 0);
+}
+
+.dark .field-surface:focus-visible {
+	box-shadow: inset 0 1px 2px oklch(0 0 0 / 0), inset 0 0 0 1px color-mix(in oklch, var(--primary) 70%, transparent), 0 0 0 3px color-mix(in oklch, var(--primary) 12%, transparent), 0 0 0 0px color-mix(in oklch, var(--primary) 18%, transparent), inset 0 1px 0 oklch(1 0 0 / 0);
+}
+
+.field-surface[aria-invalid="true"]:focus-visible {
+	box-shadow: inset 0 1px 2px oklch(0.21 0.03 265 / 0), inset 0 0 0 1px color-mix(in oklch, var(--destructive) 55%, transparent), 0 0 0 3px color-mix(in oklch, var(--destructive) 8%, transparent), 0 0 0 0px color-mix(in oklch, var(--destructive) 12%, transparent), inset 0 1px 0 oklch(1 0 0 / 0);
+}
+
+:where(a, button, [role="button"], [tabindex], [data-slot="button"]):focus-visible {
+	box-shadow: var(--shadow-soft), inset 0 1px 0 oklch(1 0 0 / 0.6), 0 0 0 3px color-mix(in oklch, var(--primary) 8%, transparent), 0 0 0 0px color-mix(in oklch, var(--primary) 12%, transparent);
+}
+
+:where([data-slot="checkbox"], [data-slot="switch"]):focus-visible {
+	box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 10%, transparent);
+}
+
+@media (forced-colors: active) {
+	.field-surface:focus-visible, :where(a, button, [role="button"], [tabindex], [data-slot="button"], [data-slot="checkbox"], [data-slot="switch"]):focus-visible {
+		box-shadow: none;
+	}
+}
+
+@utility animate-enter {
+	animation: field-enter var(--duration-slow) var(--ease-fluid) both;
+}
+
+@keyframes field-enter {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+
+:where([data-slot="card"], [data-slot="badge"], [data-slot="button"]) {
+	transition-duration: var(--duration);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	:where([data-slot="card"]):hover {
+		transform: translateY(-2px);
+		box-shadow: var(--shadow-soft-lg), inset 0 1px 0 oklch(1 0 0 / 0.7);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:where(a, button, input, textarea, select, summary, label, [role="button"], [tabindex], [data-slot="card"], [data-slot="badge"], [data-state]) {
+		transition-duration: 0.01ms;
+		animation-duration: 0.01ms;
+		animation-iteration-count: 1;
+	}
+}
+
+@media (forced-colors: active) {
+	:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+		outline: 2px solid Highlight;
+	}
+
+	.field-surface {
+		box-shadow: none;
+		border: 1px solid CanvasText;
+	}
+
+	:where([data-state="checked"], [data-state="active"], [aria-current="page"], [aria-checked="true"]):not(:disabled) {
+		forced-color-adjust: none;
+		outline: 1px solid CanvasText;
+		outline-offset: 1px;
+	}
+}

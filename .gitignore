@@ -1,0 +1,25 @@
+# 运行时目录
+API/cache/*
+!API/cache/runtime/.gitkeep
+API/logs/*
+!API/logs/.gitkeep
+API/upload/*
+!API/upload/*/.gitkeep
+
+# IDE / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 本地调试
+*.local.php
+API/config.php
+
+# 前端控制台 (Web)
+Web/node_modules/
+Web/dist/
+Web/*.tsbuildinfo
+# Mia session data
+.mia/
+.mia.md

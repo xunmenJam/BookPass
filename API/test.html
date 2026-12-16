@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>fatso 接口测试页</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Microsoft YaHei", Consolas, monospace;
+        margin: 0;
+        background: #f5f6fa;
+        color: #333;
+        font-size: 13px;
+      }
+      .wrap {
+        display: flex;
+        gap: 12px;
+        padding: 12px;
+        align-items: flex-start;
+      }
+      .left {
+        flex: 1.1;
+        min-width: 520px;
+      }
+      .right {
+        flex: 1;
+        position: sticky;
+        top: 12px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e3e6ef;
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+      }
+      .card h3 {
+        margin: 0 0 10px;
+        font-size: 14px;
+        border-left: 4px solid #4a6cf7;
+        padding-left: 8px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      label {
+        color: #666;
+        min-width: 70px;
+        text-align: right;
+      }
+      input[type="text"],
+      input[type="password"] {
+        flex: 1;
+        min-width: 120px;
+        padding: 5px 8px;
+        border: 1px solid #ccd2e0;
+        border-radius: 4px;
+        font-family: inherit;
+      }
+      textarea {
+        width: 100%;
+        padding: 6px 8px;
+        border: 1px solid #ccd2e0;
+        border-radius: 4px;
+        font-family: Consolas, monospace;
+        resize: vertical;
+      }
+      button {
+        padding: 6px 14px;
+        border: 1px solid #4a6cf7;
+        background: #4a6cf7;
+        color: #fff;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      button:hover {
+        background: #3a55d9;
+      }
+      button.gray {
+        background: #fff;
+        color: #4a6cf7;
+      }
+      button.gray:hover {
+        background: #eef1fd;
+      }
+      button.small {
+        padding: 3px 8px;
+        font-size: 12px;
+      }
+      .tip {
+        color: #999;
+        font-size: 12px;
+        margin: 4px 0;
+      }
+      .token-box {
+        background: #f0f4ff;
+        border: 1px dashed #b8c6f7;
+        border-radius: 4px;
+        padding: 6px 8px;
+        word-break: break-all;
+        font-family: Consolas, monospace;
+        font-size: 12px;
+      }
+      #captchaImg {
+        height: 38px;
+        border-radius: 4px;
+        border: 1px solid #ccd2e0;
+        cursor: pointer;
+        vertical-align: middle;
+        background: #fff;
+      }
+      #resp {
+        margin: 0;
+        white-space: pre-wrap;
+        word-break: break-all;
+        max-height: 70vh;
+        overflow: auto;
+        font-family: Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.6;
+      }
+      .ok {
+        color: #1a9c5b;
+      }
+      .bad {
+        color: #d64545;
+      }
+      .hist {
+        font-size: 12px;
+        color: #888;
+        max-height: 120px;
+        overflow: auto;
+      }
+      .hist div {
+        padding: 2px 4px;
+        border-bottom: 1px dashed #eee;
+        cursor: pointer;
+      }
+      .hist div:hover {
+        background: #f7f8fc;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="left">
+        <div class="card">
+          <h3>环境</h3>
+          <div class="row">
+            <label>API 地址</label>
+            <input
+              type="text"
+              id="apiBase"
+              placeholder="留空=同源（推荐直接用本服务访问本页）"
+            />
+            <button class="gray small" onclick="saveBase()">保存</button>
+          </div>
+          <div class="tip">
+            跨域时请把此处填为后端地址，且后端 config.php 的 Allow_Origin
+            需包含本页来源；同源部署（php -S 127.0.0.1:8000 router.php 后访问
+            /test.html）留空即可。
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Admin 登录流程</h3>
+          <div class="row">
+            <label>验证码</label>
+            <img id="captchaImg" onclick="refreshCaptcha()" title="点击刷新" />
+            <button class="gray small" onclick="refreshCaptcha()">
+              换一张
+            </button>
+            <span class="tip">GET /captcha，cookie codeKey 自动携带</span>
+          </div>
+          <div class="row">
+            <label>用户名</label
+            ><input type="text" id="username" placeholder="manage.loginid" />
+            <label>密　码</label
+            ><input
+              type="password"
+              id="password"
+              placeholder="manage.loginpass"
+            />
+          </div>
+          <div class="row">
+            <label>验证码值</label
+            ><input
+              type="text"
+              id="captcha"
+              style="max-width: 110px"
+              placeholder="见图片"
+            />
+            <label
+              ><input type="checkbox" id="remember" checked />
+              记住我(7天)</label
+            >
+            <button onclick="adminLogin()">登录 /admin_login</button>
+          </div>
+          <div class="tip">
+            登录成功后自动保存 token / uid（localStorage），下方接口自动携带。
+          </div>
+          <div class="token-box" id="tokenBox">未登录</div>
+          <div class="row" style="margin-top: 8px">
+            <button class="gray" onclick="adminDetail()">
+              admin_detail 详情
+            </button>
+            <button class="gray" onclick="adminLogout()">
+              admin_logout 退出
+            </button>
+          </div>
+          <div class="row">
+            <label>旧密码</label
+            ><input type="password" id="oldPwd" style="max-width: 140px" />
+            <label>新密码</label
+            ><input type="password" id="newPwd" style="max-width: 140px" />
+            <button class="gray" onclick="adminChangePwd()">
+              change_password
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Client 公共接口</h3>
+          <div class="row">
+            <label>Token</label>
+            <input
+              type="text"
+              id="clientToken"
+              placeholder="client_is_login 用；visitor_list/record_detail 无 token 时返回 -234，test/dashboard_stats/home_data 为公共接口免登录"
+            />
+          </div>
+          <div class="row">
+            <button onclick="clientCall('/client/test', {})">
+              /client/test
+            </button>
+            <button onclick="clientCall('/client/dashboard_stats')">
+              dashboard_stats
+            </button>
+            <button onclick="clientCall('/client/home_data')">home_data</button>
+          </div>
+          <div class="row">
+            <label>关键词</label
+            ><input
+              type="text"
+              id="kw"
+              style="max-width: 140px"
+              placeholder="姓名/手机号"
+            />
+            <button onclick="clientCall('/client/visitor_list')">
+              visitor_list
+            </button>
+            <label>记录ID</label
+            ><input type="text" id="recId" style="max-width: 80px" />
+            <button onclick="clientCall('/client/visitor_record_detail')">
+              record_detail
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>自定义请求</h3>
+          <div class="row">
+            <label>URI</label>
+            <input type="text" id="uri" placeholder="/admin/xxx" />
+            <button onclick="customCall()">发送 POST</button>
+          </div>
+          <div class="row">
+            <textarea
+              id="body"
+              rows="5"
+              placeholder='JSON body，如 {"token":"...","page":{"current":1,"pageSize":10}}'
+            ></textarea>
+          </div>
+          <div class="hist" id="hist"></div>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="card">
+          <h3>响应 <span id="meta" class="tip"></span></h3>
+          <pre id="resp">等待请求…</pre>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      var $ = function (id) {
+        return document.getElementById(id);
+      };
+
+      // ---------- 环境 ----------
+      function base() {
+        return $("apiBase").value.replace(/\/+$/, "");
+      }
+      function saveBase() {
+        localStorage.setItem("test_apiBase", $("apiBase").value);
+        show("API 地址已保存");
+        refreshCaptcha();
+      }
+      $("apiBase").value = localStorage.getItem("test_apiBase") || "";
+
+      // ---------- 请求核心 ----------
+      function call(uri, data, cb) {
+        var url = base() + uri;
+        var t0 = performance.now();
+        fetch(url, {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data || {}),
+        })
+          .then(function (r) {
+            return r.text().then(function (t) {
+              return { status: r.status, text: t };
+            });
+          })
+          .then(function (r) {
+            var ms = Math.round(performance.now() - t0);
+            var j;
+            try {
+              j = JSON.parse(r.text);
+            } catch (e) {
+              j = { raw: r.text };
+            }
+            show(
+              JSON.stringify(j, null, 2),
+              j && j.code !== undefined ? j.code : r.status,
+              ms,
+              uri,
+            );
+            addHist(uri, data);
+            if (cb) cb(j);
+          })
+          .catch(function (e) {
+            show("请求失败: " + e.message, -999, 0, uri);
+          });
+      }
+      function show(text, code, ms, uri) {
+        var el = $("resp");
+        el.textContent = text;
+        el.className = code === 1 || code === 0 ? "ok" : "bad";
+        var c =
+          code === 1
+            ? "成功"
+            : code === 0
+              ? "初始"
+              : code === -999
+                ? "网络错误"
+                : "失败(code=" + code + ")";
+        $("meta").textContent = uri
+          ? "— " + uri + " — " + c + " — " + ms + "ms"
+          : "";
+      }
+      function addHist(uri, data) {
+        var h = $("hist");
+        var div = document.createElement("div");
+        div.textContent = uri + "  " + JSON.stringify(data || {});
+        div.onclick = function () {
+          $("uri").value = uri;
+          $("body").value = JSON.stringify(data || {}, null, 2);
+        };
+        h.insertBefore(div, h.firstChild);
+        while (h.children.length > 20) h.removeChild(h.lastChild);
+      }
+
+      // ---------- Admin ----------
+      function auth() {
+        return {
+          token: localStorage.getItem("test_token") || "",
+          uid: localStorage.getItem("test_uid") || "",
+        };
+      }
+      function renderToken() {
+        var t = auth();
+        $("tokenBox").textContent = t.token
+          ? "uid=" + t.uid + "\ntoken=" + t.token
+          : "未登录";
+      }
+      function refreshCaptcha() {
+        $("captchaImg").src = base() + "/captcha?ts=" + Date.now();
+      }
+      function adminLogin() {
+        call(
+          "/admin_login",
+          {
+            username: $("username").value,
+            password: $("password").value,
+            captcha: $("captcha").value,
+            remember: $("remember").checked ? "true" : "false",
+          },
+          function (j) {
+            if (j && j.code === 1 && j.token) {
+              localStorage.setItem("test_token", j.token);
+              localStorage.setItem("test_uid", (j.data && j.data.id) || "");
+              renderToken();
+            }
+          },
+        );
+      }
+      function adminDetail() {
+        var a = auth();
+        call("/admin_detail", {
+          token: a.token,
+          uid: a.uid,
+          admin: { id: a.uid },
+        });
+      }
+      function adminLogout() {
+        var a = auth();
+        // admin_route 保护：admin_is_login 要求 token + uid 同时传
+        call(
+          "/admin_logout",
+          { token: a.token, uid: a.uid },
+          function (j) {
+            if (j && j.code === 1) {
+              localStorage.removeItem("test_token");
+              localStorage.removeItem("test_uid");
+              renderToken();
+            }
+          },
+        );
+      }
+      function adminChangePwd() {
+        var a = auth();
+        // _validate_data('post', ...) 的协议：字段嵌在 post:{} 里（读 post.post.xxx）
+        call("/admin/change_password", {
+          token: a.token,
+          uid: a.uid,
+          post: {
+            uid: a.uid,
+            old_password: $("oldPwd").value,
+            new_password: $("newPwd").value,
+          },
+        });
+      }
+
+      // ---------- Client ----------
+      function clientCall(uri, extra) {
+        var d = extra || {};
+        d.token = $("clientToken").value || d.token || "";
+        if (uri === "/client/visitor_list") {
+          d.page = { current: 1, pageSize: 10 };
+          if ($("kw").value) d.keyword = $("kw").value;
+        }
+        if (uri === "/client/visitor_record_detail")
+          d.id = parseInt($("recId").value, 10) || 0;
+        call(uri, d);
+      }
+
+      // ---------- 自定义 ----------
+      function customCall() {
+        var data = {};
+        try {
+          data = JSON.parse($("body").value || "{}");
+        } catch (e) {
+          alert("JSON 格式错误");
+          return;
+        }
+        var a = auth();
+        if (!data.token && a.token) data.token = a.token;
+        call($("uri").value, data);
+      }
+
+      renderToken();
+      refreshCaptcha();
+    </script>
+  </body>
+</html>

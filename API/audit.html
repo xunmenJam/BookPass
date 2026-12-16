@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>访客审批</title>
+<style>
+	* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+	body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #F5F7FA; color: #1F2937; min-height: 100vh; }
+	.hero { background: linear-gradient(160deg, #0066FF 0%, #3D8BFF 55%, #6FB2FF 100%); padding: 26px 20px 22px; }
+	.hero-title { font-size: 21px; font-weight: bold; color: #fff; }
+	.hero-sub { font-size: 12px; color: rgba(255,255,255,.85); margin-top: 4px; }
+	.wrap { padding: 14px 14px 30px; max-width: 520px; margin: 0 auto; }
+	.card { background: #fff; border-radius: 12px; padding: 4px 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(31,41,55,.06); }
+	.card-title { font-size: 14px; font-weight: bold; padding: 14px 0 4px; display: flex; align-items: center; justify-content: space-between; }
+	.badge { font-size: 11px; font-weight: normal; padding: 2px 10px; border-radius: 10px; }
+	.b-1 { background: #FEF3C7; color: #B45309; }
+	.b-2 { background: #D1FAE5; color: #047857; }
+	.b-4 { background: #FEE2E2; color: #B91C1C; }
+	.b-8, .b-16 { background: #DBEAFE; color: #1D4ED8; }
+	.row { display: flex; padding: 11px 0; border-bottom: 1px solid #F3F4F6; font-size: 14px; }
+	.row:last-child { border-bottom: none; }
+	.row-label { width: 84px; flex-shrink: 0; color: #6B7280; }
+	.row-value { flex: 1; word-break: break-all; text-align: right; }
+	.muted { color: #9CA3AF; }
+	.log { padding: 10px 0; border-bottom: 1px solid #F3F4F6; font-size: 13px; }
+	.log:last-child { border-bottom: none; }
+	.log-head { display: flex; justify-content: space-between; margin-bottom: 3px; }
+	.log-result { font-weight: bold; }
+	.lr-2 { color: #047857; }
+	.lr-1 { color: #B91C1C; }
+	.log-meta { color: #9CA3AF; font-size: 12px; }
+	.log-remark { color: #4B5563; margin-top: 2px; word-break: break-all; }
+	textarea { width: 100%; min-height: 72px; border: 1px solid #E5E7EB; border-radius: 8px; padding: 10px; font-size: 14px; font-family: inherit; resize: vertical; margin: 10px 0 4px; }
+	textarea:focus { outline: none; border-color: #0066FF; }
+	.btns { display: flex; gap: 12px; margin: 10px 0 16px; }
+	.btn { flex: 1; height: 46px; border-radius: 10px; font-size: 16px; font-weight: bold; border: none; color: #fff; }
+	.btn:active { opacity: .8; }
+	.btn:disabled { opacity: .5; }
+	.btn-reject { background: #EF4444; }
+	.btn-pass { background: #0066FF; }
+	.done-tip { text-align: center; color: #6B7280; font-size: 13px; padding: 16px 0 6px; }
+	.state { text-align: center; padding: 60px 20px; color: #6B7280; font-size: 14px; }
+	.toast { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); background: rgba(17,24,39,.88); color: #fff; font-size: 14px; padding: 12px 22px; border-radius: 8px; display: none; max-width: 80%; text-align: center; z-index: 99; }
+	.auditor-tip { font-size: 12px; color: #6B7280; padding: 10px 0 2px; }
+</style>
+</head>
+<body>
+<div class="hero">
+	<div class="hero-title">访客审批</div>
+	<div class="hero-sub" id="heroSub">审批单信息确认</div>
+</div>
+<div class="wrap" id="app">
+	<div class="state" id="loading">加载中…</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+	var qs = {};
+	location.search.replace(/([?&])([^=&]+)=([^&]*)/g, function (_, __, k, v) { qs[k] = decodeURIComponent(v); });
+	var id = qs.id || '';
+	var token = qs.token || '';
+	var app = document.getElementById('app');
+	var loading = document.getElementById('loading');
+	var toast = document.getElementById('toast');
+
+	var STATUS = { 1: '待审核', 2: '已通过', 4: '已驳回', 8: '已进场', 16: '已离场' };
+
+	function showToast(msg) {
+		toast.textContent = msg;
+		toast.style.display = 'block';
+		setTimeout(function () { toast.style.display = 'none'; }, 2200);
+	}
+	function esc(s) {
+		return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+			return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+		});
+	}
+	function ts2str(ts) {
+		ts = parseInt(ts, 10);
+		if (!ts) return '—';
+		var d = new Date(ts * 1000);
+		function p(n) { return n < 10 ? '0' + n : '' + n; }
+		return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+	}
+	function rangeStr(a, b) {
+		a = parseInt(a, 10); b = parseInt(b, 10);
+		if (!a) return '—';
+		return b ? ts2str(a) + ' ~ ' + ts2str(b).slice(11) : ts2str(a);
+	}
+	function maskMobile(m) {
+		m = String(m || '');
+		return m.length >= 7 ? m.slice(0, 3) + '****' + m.slice(-4) : m;
+	}
+	function post(uri, body) {
+		return fetch(uri, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(body)
+		}).then(function (r) { return r.json(); });
+	}
+	function row(label, value, cls) {
+		return '<div class="row"><div class="row-label">' + label + '</div><div class="row-value ' + (cls || '') + '">' + value + '</div></div>';
+	}
+
+	function render(res) {
+		var d = res.data || {};
+		var st = parseInt(d.status, 10) || 0;
+		var stLabel = STATUS[st] || ('状态' + st);
+		document.getElementById('heroSub').textContent = '审批单 #' + (d.id || id) + (res.flow && res.flow.current_label ? ' · ' + res.flow.current_label : '');
+
+		var h = '';
+		h += '<div class="card"><div class="card-title">访客信息<span class="badge b-' + st + '">' + stLabel + '</span></div>';
+		h += row('姓名', esc(d.visitor_name));
+		h += row('手机号', esc(d.visitor_phone));
+		if (d.id_type) h += row('证件', esc(d.id_type) + (d.id_number ? ' · ' + esc(d.id_number) : ''));
+		if (d.visitor_type) h += row('访客类型', esc(d.visitor_type));
+		if (d.companion_count > 0) h += row('随行人数', d.companion_count + ' 人');
+		var vs = d.vehicles || [];
+		for (var i = 0; i < vs.length; i++) {
+			h += row('车辆 ' + (i + 1), esc(vs[i].plate_no) + (vs[i].vehicle_type ? ' · ' + esc(vs[i].vehicle_type) : ''));
+		}
+		h += '</div>';
+
+		h += '<div class="card"><div class="card-title">来访信息</div>';
+		h += row('来访时间', rangeStr(d.resv_visit_ts, d.resv_depart_ts));
+		h += row('来访事由', d.visit_reason ? esc(d.visit_reason) : '—', !d.visit_reason ? 'muted' : '');
+		h += row('被访人', d.host_name ? esc(d.host_name) + (d.host_mobile ? '（' + maskMobile(d.host_mobile) + '）' : '') : '—');
+		h += row('被访部门', d.host_org_name ? esc(d.host_org_name) : '—');
+		h += row('提交时间', ts2str(d.created_ts));
+		h += '</div>';
+
+		var logs = res.logs || [];
+		if (logs.length) {
+			h += '<div class="card"><div class="card-title">审批记录</div>';
+			for (var j = 0; j < logs.length; j++) {
+				var lg = logs[j];
+				var lr = parseInt(lg.result, 10);
+				h += '<div class="log"><div class="log-head"><span class="log-result lr-' + lr + '">' + (lr === 2 ? '通过' : '驳回') + '</span><span class="log-meta">' + ts2str(lg.created_ts) + '</span></div>';
+				h += '<div class="log-meta">' + esc(lg.auditor_name || '') + '</div>';
+				if (lg.remark) h += '<div class="log-remark">' + esc(lg.remark) + '</div>';
+				h += '</div>';
+			}
+			h += '</div>';
+		}
+
+		if (res.auditor) h += '<div class="auditor-tip">当前审批人：' + esc(res.auditor) + '</div>';
+
+		if (res.role === 'viewer') {
+			h += '<div class="done-tip">您是抄送查看人，仅可查看审批单与记录</div>';
+		} else if (st === 1) {
+			h += '<div class="card" style="padding-bottom:2px"><div class="card-title">审批操作</div>';
+			h += '<textarea id="remark" placeholder="审批备注（驳回时建议填写原因）"></textarea>';
+			h += '<div class="btns"><button class="btn btn-reject" id="btnReject">驳 回</button><button class="btn btn-pass" id="btnPass">通 过</button></div>';
+			h += '</div>';
+		} else {
+			h += '<div class="done-tip">该审批单已处理（' + stLabel + '），无需再操作</div>';
+		}
+
+		app.innerHTML = h;
+		loading.style.display = 'none';
+
+		if (st === 1) {
+			document.getElementById('btnPass').onclick = function () { doAudit(2); };
+			document.getElementById('btnReject').onclick = function () { doAudit(1); };
+		}
+	}
+
+	function doAudit(result) {
+		var remark = (document.getElementById('remark') || {}).value || '';
+		var btns = document.querySelectorAll('.btn');
+		for (var i = 0; i < btns.length; i++) btns[i].disabled = true;
+		post('/open/audit_do', { id: id, token: token, approval: { result: result, remark: remark } }).then(function (res) {
+			if (res.code >= 0) {
+				showToast(res.msg || '操作成功');
+				setTimeout(load, 900);
+			} else {
+				showToast(res.msg || '操作失败');
+				for (var j = 0; j < btns.length; j++) btns[j].disabled = false;
+			}
+		}).catch(function () {
+			showToast('网络异常，请重试');
+			for (var k = 0; k < btns.length; k++) btns[k].disabled = false;
+		});
+	}
+
+	function load() {
+		loading.style.display = 'block';
+		app.innerHTML = '';
+		post('/open/audit_view', { id: id, token: token }).then(function (res) {
+			if (res.code >= 0) { render(res); }
+			else { loading.textContent = res.msg || '加载失败'; }
+		}).catch(function () { loading.textContent = '网络异常，请刷新重试'; });
+	}
+
+	if (!id || !token) {
+		loading.textContent = '缺少参数，请通过审批链接访问';
+	} else {
+		load();
+	}
+})();
+</script>
+</body>
+</html>
